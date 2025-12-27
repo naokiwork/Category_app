@@ -1,0 +1,7 @@
+name = "category-app"
+compatibility_date = "2024-01-01"
+
+# Cloudflare Pages用の設定
+# 注意: wrangler pages deploy コマンドを使用してください
+# wrangler deploy (Workers用) は使用しないでください
+

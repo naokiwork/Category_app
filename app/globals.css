@@ -82,7 +82,19 @@ h3 {
   letter-spacing: 0.04em;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 640px) {
+  h1 {
+    font-size: 32px;
+  }
+  h2 {
+    font-size: 24px;
+  }
+  h3 {
+    font-size: 20px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 768px) {
   h1 {
     font-size: 40px;
   }
@@ -153,8 +165,7 @@ h3 {
 .card {
   background-color: rgba(255, 255, 255, 0.9); /* 半透明の白 */
   backdrop-filter: blur(10px); /* ガラスモーフィズム効果 */
-  border-radius: 18px;
-  padding: var(--spacing-lg);
+  border-radius: 12px;
   box-shadow: 
     0 4px 6px rgba(0, 0, 0, 0.05),
     0 1px 3px rgba(0, 0, 0, 0.1);
@@ -162,6 +173,12 @@ h3 {
   position: relative;
   z-index: 1;
   border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+@media (min-width: 768px) {
+  .card {
+    border-radius: 18px;
+  }
 }
 
 .card:hover {
@@ -182,6 +199,7 @@ h3 {
   cursor: pointer;
   position: relative;
   overflow: hidden;
+  touch-action: manipulation; /* モバイルでのタップ遅延を削減 */
 }
 
 .option-card::before {

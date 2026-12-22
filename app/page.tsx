@@ -7,6 +7,8 @@ import { calculateCategoryDistribution } from '@/lib/algorithm';
 import { CategoryResult } from '@/lib/algorithm';
 import QuizComponent from '@/components/QuizComponent';
 import ResultComponent from '@/components/ResultComponent';
+import InfoBanner from '@/components/InfoBanner';
+import PrivacyNotice from '@/components/PrivacyNotice';
 
 export default function Home() {
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -20,19 +22,22 @@ export default function Home() {
     newAnswers[currentQuestion] = optionIndex;
     setAnswers(newAnswers);
 
-    // フェードアウト
-    setIsTransitioning(true);
-
-    // 次の質問へ（0.3秒のフェードを挟む）
+    // 選択した答えが見えるように少し待つ（0.8秒）
     setTimeout(() => {
-      if (currentQuestion < questions.length - 1) {
-        setCurrentQuestion(currentQuestion + 1);
-        setIsTransitioning(false);
-      } else {
-        // 最後の質問が終わったら結果を計算
-        calculateResults(newAnswers);
-      }
-    }, 300);
+      // フェードアウト開始
+      setIsTransitioning(true);
+
+      // フェードアウトアニメーション（0.3秒）の後、次の質問へ
+      setTimeout(() => {
+        if (currentQuestion < questions.length - 1) {
+          setCurrentQuestion(currentQuestion + 1);
+          setIsTransitioning(false);
+        } else {
+          // 最後の質問が終わったら結果を計算
+          calculateResults(newAnswers);
+        }
+      }, 300); // フェードアウトの時間
+    }, 800); // 選択を確認する時間
   };
 
   const calculateResults = (finalAnswers: number[]) => {
@@ -83,32 +88,35 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
-      <main className="container mx-auto px-4 py-8 md:py-16">
+      <main className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 md:py-16">
         <div className="max-w-3xl mx-auto">
           {/* ヘッダー */}
           <motion.div
-            className="text-center mb-12 md:mb-16"
+            className="text-center mb-6 sm:mb-8 md:mb-12"
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <h1 className="mb-4">信条構成診断</h1>
-            <p className="text-xl text-gray-700 max-w-2xl mx-auto" style={{ letterSpacing: '0.03em' }}>
+            <h1 className="mb-3 sm:mb-4">信条構成診断</h1>
+            <p className="text-base sm:text-lg md:text-xl text-gray-700 max-w-2xl mx-auto px-2" style={{ letterSpacing: '0.03em' }}>
               10問の質問に答えて、あなたの信条構成を診断します
             </p>
           </motion.div>
 
+          {/* 情報バナー（所要時間・データ扱い） */}
+          {currentQuestion === 0 && <InfoBanner />}
+
           {/* プログレスバー（ろうそくの火風） */}
-          <div className="mb-8 md:mb-12">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm text-gray-600" style={{ letterSpacing: '0.02em' }}>
+          <div className="mb-6 sm:mb-8 md:mb-12">
+            <div className="flex items-center justify-between mb-2 px-1">
+              <span className="text-xs sm:text-sm text-gray-600" style={{ letterSpacing: '0.02em' }}>
                 質問 {currentQuestion + 1} / {questions.length}
               </span>
-              <span className="text-sm text-gray-600" style={{ letterSpacing: '0.02em' }}>
+              <span className="text-xs sm:text-sm text-gray-600" style={{ letterSpacing: '0.02em' }}>
                 {Math.round(progressPercentage)}%
               </span>
             </div>
-            <div className="w-full bg-gray-200/50 rounded-full h-3 overflow-hidden progress-bar">
+            <div className="w-full bg-gray-200/50 rounded-full h-2.5 sm:h-3 overflow-hidden progress-bar">
               <motion.div
                 className="h-3 rounded-full relative"
                 style={{
@@ -144,16 +152,20 @@ export default function Home() {
                   しばし、祈りの時を
                 </p>
               </motion.div>
-            ) : !isTransitioning ? (
+            ) : (
               <QuizComponent
                 key={currentQuestion}
                 question={questions[currentQuestion]}
                 selectedAnswer={answers[currentQuestion]}
                 onAnswer={handleAnswer}
-                onBack={currentQuestion > 0 ? handleBack : undefined}
+                onBack={currentQuestion > 0 && !isTransitioning ? handleBack : undefined}
+                isTransitioning={isTransitioning}
               />
-            ) : null}
+            )}
           </AnimatePresence>
+
+          {/* プライバシー表示（1問目のみ） */}
+          {currentQuestion === 0 && <PrivacyNotice />}
         </div>
       </main>
     </div>
